@@ -1,17 +1,15 @@
 # Simple AI Chatbot (Ollama + Streamlit)
 
-A lightweight, fully local AI chatbot built with **Ollama** and **Streamlit**. It runs a large language model on your own machine, so it needs no cloud API, no API keys, and no internet connection during inference.
+A lightweight, fully local AI chatbot built with Ollama and Streamlit. It runs a large language model on your own machine, so it needs no cloud API, no API keys, and no internet connection during inference.
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-UI-red)
-![Ollama](https://img.shields.io/badge/Ollama-Local%20LLM-black)
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-UI-red) ![Ollama](https://img.shields.io/badge/Ollama-Local%20LLM-black)
 
-📄 **[View the full project report with screenshots (PDF)](Simple_AI_Chatbot.pdf)**
+📄 [View the full project report with screenshots (PDF)](Simple_AI_Chatbot.pdf)
 
----
+<!-- Add a screenshot of the chat screen here, for example:
+![Chat screen](screenshots/chat.png) -->
 
 ## Table of Contents
-
 - [Overview](#overview)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -25,44 +23,48 @@ A lightweight, fully local AI chatbot built with **Ollama** and **Streamlit**. I
 - [What I Learned](#what-i-learned)
 - [Author](#author)
 
----
-
 ## Overview
 
-This project demonstrates how to build an end-to-end AI application using a locally hosted language model. A Streamlit web interface captures the user's question, sends it to a local Ollama model, and displays the generated answer in a chat window while keeping the full conversation history.
+This project shows how to build an end-to-end AI application around a locally hosted language model. A Streamlit web interface captures the user's question, sends it to a local Ollama model, and streams the answer into a chat window while keeping the full conversation history.
 
-By default the app uses **TinyLlama** (~1.1B parameters), a compact model that runs comfortably on machines with limited RAM (4 GB or less).
+The app lists the models installed in Ollama and defaults to **Llama 3** when it is available. For machines with limited RAM (4 GB or less), a compact model such as **TinyLlama** (~1.1B parameters) works well.
 
 ## Features
 
-- Interactive chat interface built with Streamlit's native chat components
+- Modern chat interface with styled message bubbles, avatars and starter prompt cards
 - Runs 100% locally, so your prompts never leave your machine
+- **Live streaming replies** that appear word by word
+- **Model selector** that lists installed Ollama models (for example `llama3`, `tinyllama`, `gemma:2b`, `mistral`)
+- **Online/offline indicator** that shows whether Ollama is running
+- **Selectable personalities**: helpful assistant, friendly tutor, concise expert and interview coach
+- **Creativity slider** to control the model's temperature
+- **Clear chat** and **Download chat** (as a text file) buttons
+- Friendly error messages when Ollama is not running or a model is not installed
 - Persistent conversation history within a session (Streamlit session state)
-- Switch models from the sidebar without changing any code (e.g. `tinyllama`, `gemma:2b`, `llama3`, `mistral`)
-- One-click **Clear Chat** button to reset the conversation
-- Low hardware requirements with the default model
 
 ## Tech Stack
 
 | Component | Technology |
-|-----------|------------|
+|---|---|
 | Language | Python |
-| Frontend / UI | Streamlit |
+| Frontend / UI | Streamlit (with custom CSS and theme) |
 | LLM Runtime | Ollama |
-| Default Model | TinyLlama (~1.1B parameters) |
-| Python Client | `ollama` library |
+| Models | Llama 3 (default), TinyLlama, Gemma, Mistral and others |
+| Connection | Ollama REST API through the `requests` library |
 
 ## How It Works
 
-1. The user types a question into Streamlit's `chat_input` box.
-2. The prompt is sent to the local Ollama model through the Python `ollama` library.
-3. Ollama runs the model on the local machine and generates a response.
-4. The response is displayed in the chat window, and the conversation is stored in `st.session_state` so the history stays on screen.
+1. The user types a question into Streamlit's `chat_input` box, or clicks a starter prompt.
+2. The app sends the conversation, the chosen personality and the temperature to the local Ollama server (`http://localhost:11434`).
+3. Ollama runs the model on the local machine and streams the response back.
+4. The reply is displayed as it is generated, and the conversation is stored in `st.session_state` so the history stays on screen.
 
 ## Project Structure
 
 ```
 simple_ai_chatbot/
+├── .streamlit/
+│   └── config.toml         # Theme colours
 ├── app.py                  # Streamlit application
 ├── requirements.txt        # Python dependencies
 ├── README.md               # Project documentation
@@ -74,60 +76,55 @@ simple_ai_chatbot/
 
 ### Prerequisites
 
-- Python 3.9 or higher
+- Python 3.10 or higher (3.12 recommended; very new versions may not have prebuilt packages yet)
 - [Ollama](https://ollama.com/download) installed and running
-- At least 4 GB of RAM (for the default TinyLlama model)
+- At least 4 GB of RAM for a small model such as TinyLlama, and about 8 GB for Llama 3
 
 ### Installation
 
 1. **Clone the repository**
-
-```bash
-   git clone https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git
+   ```bash
+   git clone https://github.com/Navyachalla21/YOUR-REPO-NAME.git
    cd YOUR-REPO-NAME
-```
+   ```
 
 2. **Create and activate a virtual environment**
-
-```powershell
+   ```bash
    python -m venv venv
    .\venv\Scripts\Activate.ps1
-```
-
+   ```
    On macOS/Linux:
-
-```bash
+   ```bash
    python3 -m venv venv
    source venv/bin/activate
-```
+   ```
 
 3. **Install dependencies**
-
-```bash
+   ```bash
    pip install -r requirements.txt
-```
+   ```
 
-4. **Download the model**
-
-```bash
-   ollama pull tinyllama
-```
+4. **Download a model**
+   ```bash
+   ollama pull llama3
+   ```
+   For a smaller model on low-RAM machines, use `ollama pull tinyllama` instead.
 
 ## Usage
 
-Start the application:
+Make sure Ollama is running (its icon appears in the system tray), then start the application:
 
 ```bash
 streamlit run app.py
 ```
 
-Then open **http://localhost:8501** in your browser.
+Open http://localhost:8501 in your browser.
 
-- Type a question in the input box at the bottom and press **Enter**.
-- Use the sidebar to change the Ollama model name (run `ollama list` in a terminal to see installed models).
-- Click **Clear Chat** to start a new conversation.
+- Type a question in the input box at the bottom and press Enter, or click a starter prompt.
+- Use the sidebar to pick an installed model, choose a personality and adjust creativity.
+- Click **Clear chat** to start a new conversation, or **Download chat** to save it.
 
-To use a different model, pull it first and then enter its name in the sidebar:
+To use another model, pull it first and it will appear in the sidebar list:
 
 ```bash
 ollama pull gemma:2b
@@ -135,36 +132,36 @@ ollama pull gemma:2b
 
 ## Sample Prompts Tested
 
-1. What is Streamlit?
-2. Explain Ollama in one line.
-3. Give me 3 study tips.
-4. What is Python used for?
-5. Suggest a healthy breakfast.
+- What is Streamlit?
+- Explain Ollama in one line.
+- Give me 3 study tips.
+- What is Python used for?
+- Suggest a healthy breakfast.
 
 Screenshots of these interactions are available in [Simple_AI_Chatbot.pdf](Simple_AI_Chatbot.pdf).
 
 ## Limitations
 
-- TinyLlama is a very small model, so answers can occasionally be inaccurate, repetitive, or incomplete. Larger models such as `llama3` or `mistral` give better quality but need more RAM.
+- Very small models such as TinyLlama can give inaccurate, repetitive or incomplete answers. Larger models such as Llama 3 or Mistral give better quality but need more RAM.
 - Response speed depends on your hardware (CPU/GPU and available memory).
 - Conversation history is stored only for the current session and is lost when the page is refreshed.
 
 ## Future Improvements
 
-- Stream responses token by token for a more responsive feel
-- Add a system prompt / persona selector
 - Save and load chat history to disk
 - Add file upload and document Q&A
-- Provide model parameter controls (temperature, max tokens)
+- Add a maximum response length control
+- Show response time and token count
 
 ## What I Learned
 
 - Running a large language model locally with Ollama, without a cloud API
-- Building an interactive web UI in Python with Streamlit, including chat components and session state
+- Building an interactive web UI in Python with Streamlit, including chat components, streaming and session state
+- Customising Streamlit's look with themes and CSS
 - How hardware constraints such as available RAM affect which models can run, and the trade-off between model size and response quality
 - Connecting a Python backend (Ollama) to a frontend (Streamlit) to create a complete working AI application
 
 ## Author
 
-**YOUR NAME**
-GitHub: Navyashree K N
+**Navyashree K N**
+GitHub: [@Navyachalla21](https://github.com/Navyachalla21)
